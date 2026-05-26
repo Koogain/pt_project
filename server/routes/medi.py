@@ -11,7 +11,7 @@ DAY_NAMES = ["월", "화", "수", "목", "금", "토", "일"]
 @medi_bp.route("/register_medi", methods=["POST"])
 def register_medi():
     data = request.get_json()
-    member_num  = data.get("memberNum")
+    user_id     = data.get("userID")
     medi_name   = data.get("medi_name", "").strip()
     medi_type   = data.get("medi_type")
     purpose     = data.get("purpose", "").strip()
@@ -26,15 +26,9 @@ def register_medi():
         cursor = conn.cursor()
 
         cursor.execute(
-            "SELECT COALESCE(MAX(slot_num), 0) + 1 FROM medi_inform WHERE memberNum = %s",
-            (member_num,)
-        )
-        slot_num = cursor.fetchone()[0]
-
-        cursor.execute(
-            """INSERT INTO medi_inform (memberNum, slot_num, medi_name, photo_path, purpose, medi_type)
-               VALUES (%s, %s, %s, %s, %s, %s)""",
-            (member_num, slot_num, medi_name, photo_path, purpose, medi_type)
+            """INSERT INTO medi_inform (userID, medi_name, photo_path, purpose, medi_type)
+               VALUES (%s, %s, %s, %s, %s)""",
+            (user_id, medi_name, photo_path, purpose, medi_type)
         )
         medi_id = cursor.lastrowid
 
@@ -56,15 +50,15 @@ def register_medi():
         return jsonify({"success": False, "message": f"서버 오류: {e}"})
 
 
-@medi_bp.route("/get_medi/<int:member_num>", methods=["GET"])
-def get_medi(member_num):
+@medi_bp.route("/get_medi/<string:user_id>", methods=["GET"])
+def get_medi(user_id):
     try:
         conn = get_connection()
         cursor = conn.cursor(pymysql.cursors.DictCursor)
 
         cursor.execute(
-            "SELECT * FROM medi_inform WHERE memberNum = %s ORDER BY slot_num",
-            (member_num,)
+            "SELECT * FROM medi_inform WHERE userID = %s ORDER BY medi_id",
+            (user_id,)
         )
         meds = cursor.fetchall()
 

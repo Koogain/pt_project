@@ -14,7 +14,7 @@ import requests
 switch_to_main = pyqtSignal()
 
 class LoginThread(QThread):
-    result_signal = pyqtSignal(bool, str, int)
+    result_signal = pyqtSignal(bool, str, str)
 
     def __init__(self, user_id, password):
         super().__init__()
@@ -29,15 +29,15 @@ class LoginThread(QThread):
             )
             data = response.json()
             print(f"서버 응답: {data}")
-            self.result_signal.emit(data["success"], data.get("name", ""), data.get("memberNum", 0))
+            self.result_signal.emit(data["success"], data.get("name", ""), data.get("userID", ""))
 
         except Exception as e:
             print(f"[ERROR] {type(e).__name__}: {e}")
-            self.result_signal.emit(False, "", 0)
+            self.result_signal.emit(False, "", "")
 
 class LoginWidget(QWidget):
-    switch_to_main = pyqtSignal(str, int)
-    switch_to_signup = pyqtSignal()    
+    switch_to_main = pyqtSignal(str, str)
+    switch_to_signup = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -272,11 +272,11 @@ class LoginWidget(QWidget):
         self.thread.result_signal.connect(self._on_login_result)
         self.thread.start()
 
-    def _on_login_result(self, success, name, member_num):
+    def _on_login_result(self, success, name, user_id):
         if success:
             self.error_label.setText("")
             print("[LOGIN] 로그인 성공!")
-            self.switch_to_main.emit(name, member_num)
+            self.switch_to_main.emit(name, user_id)
         else:
             self.error_label.setText("아이디 또는 비밀번호가 틀렸습니다.")
             

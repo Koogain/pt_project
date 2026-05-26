@@ -34,7 +34,7 @@ class MainMenuWidget(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._member_num = 0
+        self._user_id = ""
         self._init_ui()
 
     def _get_family(self, key):
@@ -165,8 +165,8 @@ class MainMenuWidget(QWidget):
         rect = QRectF(-w * 0.3, -h * 0.3, w * 1.6, h * 2.2)
         painter.drawEllipse(rect)
 
-    def set_user(self, name, member_num):
-        self._member_num = member_num
+    def set_user(self, name, user_id):
+        self._user_id = user_id
         self.greeting.setText(f"안녕하세요, {name}님!")
         self.greeting.adjustSize()
         self.load_medications()
@@ -184,7 +184,7 @@ class MainMenuWidget(QWidget):
         self.medi_list_layout.addStretch()
 
         try:
-            resp = requests.get(f"http://127.0.0.1:5000/get_medi/{self._member_num}")
+            resp = requests.get(f"http://127.0.0.1:5000/get_medi/{self._user_id}")
             data = resp.json()
         except Exception as e:
             print(f"[ERROR] 약 목록 로드 실패: {e}")

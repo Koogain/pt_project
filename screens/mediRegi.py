@@ -119,15 +119,15 @@ class MediRegiWidget(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._member_num = 0
+        self._user_id = ""
         self._selected_days = []
         self._med_type = None
         self._photo_path = None
         self._day_sections = {}
         self._init_ui()
 
-    def set_member_num(self, num):
-        self._member_num = num
+    def set_user_id(self, user_id):
+        self._user_id = user_id
 
     def _get_family(self, key):
         fid = QFontDatabase.addApplicationFont(config.FONTS[key])
@@ -581,7 +581,7 @@ class MediRegiWidget(QWidget):
             response = requests.post(
                 "http://127.0.0.1:5000/register_medi",
                 json={
-                    "memberNum":  self._member_num,
+                    "userID":     self._user_id,
                     "medi_name":  name,
                     "medi_type":  self._med_type,
                     "purpose":    purpose,

@@ -124,7 +124,6 @@ class ModifyWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._medi_id = None
-        self._member_num = 0
         self._selected_days = []
         self._med_type = None
         self._photo_path = None

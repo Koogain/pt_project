@@ -84,10 +84,11 @@ class SettingWidget(QWidget):
     switch_to_home     = pyqtSignal()
     switch_to_calendar = pyqtSignal()
     switch_to_graph    = pyqtSignal()
+    switch_to_user     = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._member_num = 0
+        self._user_id = ""
         self._name = ""
         self._photo_path = None
         self._init_ui()
@@ -137,7 +138,7 @@ class SettingWidget(QWidget):
         self._build_profile_card()
 
         # ── 메뉴 항목 ──────────────────────────────────────
-        for label in ["개인 / 보안", "고객센터", "문의하기", "리뷰 남기기"]:
+        for label in ["문의하기"]:
             self.cl.addWidget(self._make_menu_row(label))
 
         # ── 앱버전 ──────────────────────────────────────
@@ -214,12 +215,12 @@ class SettingWidget(QWidget):
         self.name_label = QLabel(self._name if self._name else "사용자")
         self.name_label.setFont(QFont(self.family_b, 16))
         self.name_label.setStyleSheet(f"color: {config.COLOR_TEXT_DARKNAVY};")
-        self.name_label.setContentsMargins(0, 6, 0, 0)
+        self.name_label.setContentsMargins(0, 14, 0, 0)
         info.addWidget(self.name_label)
         self.phone_label = QLabel("")
         self.phone_label.setFont(QFont(self.family_r, 12))
         self.phone_label.setStyleSheet(f"color: {config.COLOR_TEXT_GRAY};")
-        self.phone_label.setContentsMargins(0, 0, 0, 18)
+        self.phone_label.setContentsMargins(0, 0, 0, 26)
         info.addWidget(self.phone_label)
         hl.addLayout(info)
         hl.addStretch()
@@ -238,6 +239,7 @@ class SettingWidget(QWidget):
             QPushButton:hover {{ background-color: #3DA882; }}
         """)
         manage_btn.setCursor(Qt.PointingHandCursor)
+        manage_btn.clicked.connect(self.switch_to_user)
         hl.addWidget(manage_btn, 0, Qt.AlignVCenter)
 
         self.cl.addWidget(card)
@@ -278,15 +280,15 @@ class SettingWidget(QWidget):
             self._photo_path = path
             self.avatar.set_photo(path)
 
-    def set_user(self, name, member_num):
+    def set_user(self, name, user_id):
         self._name = name
-        self._member_num = member_num
+        self._user_id = user_id
         self.name_label.setText(name)
         self._load_phone()
 
     def _load_phone(self):
         try:
-            resp = requests.get(f"http://127.0.0.1:5000/get_user/{self._member_num}")
+            resp = requests.get(f"http://127.0.0.1:5000/get_user/{self._user_id}")
             data = resp.json()
             if data.get("success"):
                 self.phone_label.setText(data.get("phone", ""))
